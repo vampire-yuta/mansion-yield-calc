@@ -1,0 +1,10 @@
+image:
+  name: mansion-yield-calc
+  tag: v1
+
+service:
+  type: LoadBalancer
+  port: 8082
+  targetPort: 80
+
+replicas: 1

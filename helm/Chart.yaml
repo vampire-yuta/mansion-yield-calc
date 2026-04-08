@@ -1,0 +1,6 @@
+apiVersion: v2
+name: mansion-yield-calc
+description: 中古マンション利回り計算ツール
+type: application
+version: 0.1.0
+appVersion: "1.0.0"

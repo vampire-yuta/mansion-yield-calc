@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>中古マンション 利回り計算ツール</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: 'Hiragino Kaku Gothic Pro', 'Meiryo', sans-serif; }
+    input[type=number]::-webkit-inner-spin-button { opacity: 1; }
+    .input-field {
+      @apply w-full border border-slate-300 rounded px-2 py-1.5 text-sm text-right focus:outline-none focus:ring-2 focus:ring-emerald-400;
+    }
+    .label { @apply block text-xs text-slate-500 mb-0.5; }
+    .card { @apply bg-white rounded-xl shadow-sm border border-slate-200 p-4; }
+    .section-title { @apply text-sm font-semibold text-slate-700 mb-3 border-b border-slate-200 pb-1; }
+  </style>
+</head>
+<body class="bg-slate-100 min-h-screen">
+
+  <!-- ヘッダー -->
+  <header class="bg-emerald-700 text-white px-6 py-3 shadow">
+    <h1 class="text-lg font-bold tracking-wide">中古マンション 利回り計算ツール</h1>
+  </header>
+
+  <main class="max-w-screen-xl mx-auto px-4 py-6 space-y-6">
+
+    <!-- 入力フォーム -->
+    <div class="card">
+      <h2 class="section-title">基本情報</h2>
+      <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
+
+        <div>
+          <label class="label">物件価格（万円）</label>
+          <input id="propertyPrice" type="number" class="input-field" value="490" step="10" />
+        </div>
+        <div>
+          <label class="label">頭金（万円）</label>
+          <input id="downpayment" type="number" class="input-field" value="80" step="10" />
+        </div>
+        <div>
+          <label class="label">諸費用（万円）</label>
+          <input id="miscCost" type="number" class="input-field" value="47" step="1" />
+        </div>
+        <div>
+          <label class="label">賃料（円/月）</label>
+          <input id="monthlyRent" type="number" class="input-field" value="36800" step="1000" />
+        </div>
+        <div>
+          <label class="label">管理費（円/月）</label>
+          <input id="managementFee" type="number" class="input-field" value="5600" step="100" />
+        </div>
+        <div>
+          <label class="label">修繕積立金（円/月）</label>
+          <input id="repairFund" type="number" class="input-field" value="6570" step="100" />
+        </div>
+        <div>
+          <label class="label">集金代行料（円/月）</label>
+          <input id="collectionFee" type="number" class="input-field" value="660" step="100" />
+        </div>
+        <div>
+          <label class="label">固都税（円/年）</label>
+          <input id="propertyTax" type="number" class="input-field" value="28100" step="1000" />
+        </div>
+        <div>
+          <label class="label">ローン金利（%/年）</label>
+          <input id="interestRate" type="number" class="input-field" value="2.6" step="0.1" />
+        </div>
+        <div>
+          <label class="label">返済期間（年）</label>
+          <input id="loanYears" type="number" class="input-field" value="24" step="1" />
+        </div>
+        <div>
+          <label class="label">シミュレーション期間（年）</label>
+          <input id="simYears" type="number" class="input-field" value="60" step="5" />
+        </div>
+
+      </div>
+
+      <!-- 詳細設定（折りたたみ） -->
+      <div class="mt-4">
+        <button id="advancedToggle"
+          class="flex items-center gap-1 text-sm text-emerald-700 hover:text-emerald-900 font-medium">
+          <span id="advancedIcon">▼</span>
+          詳細設定（デフォルト値あり）
+        </button>
+        <div id="advancedPanel" class="hidden mt-3 grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
+
+          <div>
+            <label class="label">内装費（円）</label>
+            <input id="interiorCost" type="number" class="input-field" value="50000" step="10000" />
+          </div>
+          <div>
+            <label class="label">内装費周期（年ごと）</label>
+            <input id="interiorInterval" type="number" class="input-field" value="4" step="1" />
+          </div>
+          <div>
+            <label class="label">設備交換費（円）</label>
+            <input id="equipmentCost" type="number" class="input-field" value="200000" step="10000" />
+          </div>
+          <div>
+            <label class="label">設備交換費周期（年ごと）</label>
+            <input id="equipmentInterval" type="number" class="input-field" value="16" step="1" />
+          </div>
+          <div>
+            <label class="label">保険料（円）</label>
+            <input id="insuranceCost" type="number" class="input-field" value="30000" step="5000" />
+          </div>
+          <div>
+            <label class="label">保険料周期（年ごと）</label>
+            <input id="insuranceInterval" type="number" class="input-field" value="5" step="1" />
+          </div>
+          <div>
+            <label class="label">更新料（ヶ月分）</label>
+            <input id="renewalMonths" type="number" class="input-field" value="1" step="0.5" />
+          </div>
+          <div>
+            <label class="label">更新料周期（年ごと）</label>
+            <input id="renewalInterval" type="number" class="input-field" value="2" step="1" />
+          </div>
+          <div>
+            <label class="label">賃料下落率（%/年）</label>
+            <input id="rentDeclineRate" type="number" class="input-field" value="0.5" step="0.1" />
+          </div>
+          <div>
+            <label class="label">空室率（%）</label>
+            <input id="vacancyRate" type="number" class="input-field" value="5" step="1" />
+          </div>
+
+        </div>
+      </div>
+
+      <!-- 計算ボタン -->
+      <div class="mt-5 text-center">
+        <button id="calcBtn"
+          class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-10 py-2.5 rounded-lg shadow transition-colors text-sm">
+          計算する
+        </button>
+      </div>
+    </div>
+
+    <!-- サマリー -->
+    <div id="summarySection" class="hidden">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+
+        <div class="card text-center">
+          <div class="text-xs text-slate-500 mb-1">表面利回り</div>
+          <div id="grossYield" class="text-2xl font-bold text-emerald-600">-</div>
+        </div>
+        <div class="card text-center">
+          <div class="text-xs text-slate-500 mb-1">実質利回り</div>
+          <div id="netYield" class="text-2xl font-bold text-emerald-700">-</div>
+        </div>
+        <div class="card text-center">
+          <div class="text-xs text-slate-500 mb-1">月間CF（返済中）</div>
+          <div id="monthlyCFDuring" class="text-2xl font-bold">-</div>
+          <div class="text-xs text-slate-400 mt-0.5">円/月</div>
+        </div>
+        <div class="card text-center">
+          <div class="text-xs text-slate-500 mb-1">月間CF（完済後）</div>
+          <div id="monthlyCFAfter" class="text-2xl font-bold">-</div>
+          <div class="text-xs text-slate-400 mt-0.5">円/月</div>
+        </div>
+        <div class="card text-center">
+          <div class="text-xs text-slate-500 mb-1">年間CF（返済中）</div>
+          <div id="annualCFDuring" class="text-xl font-bold">-</div>
+          <div class="text-xs text-slate-400 mt-0.5">円/年</div>
+        </div>
+        <div class="card text-center">
+          <div class="text-xs text-slate-500 mb-1">年間CF（完済後）</div>
+          <div id="annualCFAfter" class="text-xl font-bold">-</div>
+          <div class="text-xs text-slate-400 mt-0.5">円/年</div>
+        </div>
+        <div class="card text-center">
+          <div class="text-xs text-slate-500 mb-1">月返済額</div>
+          <div id="monthlyPayment" class="text-xl font-bold text-slate-700">-</div>
+        </div>
+        <div class="card text-center">
+          <div class="text-xs text-slate-500 mb-1">初期投資総額</div>
+          <div id="totalInitialCost" class="text-xl font-bold text-slate-700">-</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- シミュレーション結果 -->
+    <div id="resultsSection" class="hidden card">
+
+      <!-- タブ -->
+      <div class="flex gap-0 border-b border-slate-200 mb-4 text-sm text-slate-500">
+        <button data-tab="downpayment" class="px-4 py-2 hover:text-emerald-700 transition-colors">
+          頭金別シミュレーション
+        </button>
+        <button data-tab="yearly" class="px-4 py-2 hover:text-emerald-700 transition-colors">
+          年次CFシミュレーション
+        </button>
+      </div>
+
+      <!-- 頭金別シミュレーション -->
+      <div data-panel="downpayment" class="hidden overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="bg-emerald-50 text-slate-600 text-xs">
+              <th class="px-3 py-2 text-right border-b border-slate-200">ローン金額</th>
+              <th class="px-3 py-2 text-right border-b border-slate-200">頭金</th>
+              <th class="px-3 py-2 text-right border-b border-slate-200">月返済</th>
+              <th class="px-3 py-2 text-right border-b border-slate-200">月収支</th>
+            </tr>
+          </thead>
+          <tbody id="downpaymentTbody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+
+      <!-- 年次CFシミュレーション -->
+      <div data-panel="yearly" class="hidden overflow-x-auto">
+        <table class="w-full text-xs border-collapse min-w-[1400px]">
+          <thead>
+            <tr class="bg-emerald-50 text-slate-600 text-xs">
+              <th class="px-2 py-2 text-center border-b border-slate-200 sticky left-0 bg-emerald-50">年数</th>
+              <th class="px-2 py-2 text-right border-b border-slate-200">賃料収入</th>
+              <th class="px-2 py-2 text-right border-b border-slate-200">更新料</th>
+              <th class="px-2 py-2 text-right border-b border-slate-200">集金代行</th>
+              <th class="px-2 py-2 text-right border-b border-slate-200">管理費</th>
+              <th class="px-2 py-2 text-right border-b border-slate-200">修繕積立</th>
+              <th class="px-2 py-2 text-right border-b border-slate-200">内装費</th>
+              <th class="px-2 py-2 text-right border-b border-slate-200">設備交換</th>
+              <th class="px-2 py-2 text-right border-b border-slate-200">保険料</th>
+              <th class="px-2 py-2 text-right border-b border-slate-200">固都税</th>
+              <th class="px-2 py-2 text-right border-b border-slate-200">借入返済</th>
+              <th class="px-2 py-2 text-right border-b border-slate-200 font-semibold">賃貸CF</th>
+              <th class="px-2 py-2 text-right border-b border-slate-200 font-semibold">累計CF</th>
+              <th class="px-2 py-2 text-right border-b border-slate-200">累計月平均</th>
+              <th class="px-2 py-2 text-right border-b border-slate-200">借入残高</th>
+              <th class="px-2 py-2 text-right border-b border-slate-200 text-sky-600">売却CF(110%)</th>
+              <th class="px-2 py-2 text-right border-b border-slate-200 text-sky-600">売却CF(100%)</th>
+              <th class="px-2 py-2 text-right border-b border-slate-200 text-sky-600">売却CF(90%)</th>
+            </tr>
+          </thead>
+          <tbody id="yearlyTbody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="text-center text-xs text-slate-400 py-4">
+    ※本ツールによる計算結果は概算です。実際の数値とは異なる場合があります。
+  </footer>
+
+  <script type="module">
+    import { init } from './js/ui.js';
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
