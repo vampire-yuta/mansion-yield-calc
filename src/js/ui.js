@@ -45,8 +45,8 @@ function fmt(n) {
 function fmtSign(n) {
   const rounded = Math.round(n);
   return rounded >= 0
-    ? `<span class="text-emerald-600">+${fmt(rounded)}</span>`
-    : `<span class="text-red-500">△${fmt(Math.abs(rounded))}</span>`;
+    ? `<span class="text-emerald-400">+${fmt(rounded)}</span>`
+    : `<span class="text-rose-400">△${fmt(Math.abs(rounded))}</span>`;
 }
 
 function fmtYield(n) {
@@ -84,7 +84,7 @@ function renderDownpaymentTable(rows) {
 
   rows.forEach((r) => {
     const tr = document.createElement('tr');
-    tr.className = 'hover:bg-slate-50 transition-colors';
+    tr.className = 'hover:bg-slate-800/50 transition-colors';
     tr.innerHTML = `
       <td class="px-3 py-2 text-right">${fmt(r.loanAmount / 10000)} 万</td>
       <td class="px-3 py-2 text-right">${fmt(r.downpayment)} 万</td>
@@ -103,7 +103,7 @@ function renderYearlyTable(rows) {
 
   rows.forEach((r) => {
     const tr = document.createElement('tr');
-    tr.className = 'hover:bg-slate-50 transition-colors text-xs';
+    tr.className = 'hover:bg-slate-800/50 transition-colors text-xs';
     tr.innerHTML = `
       <td class="px-2 py-1.5 text-center font-medium">${r.year}</td>
       <td class="px-2 py-1.5 text-right">${fmt(r.annualRent)}</td>
@@ -136,10 +136,10 @@ function initTabs() {
 
   tabs.forEach((tab) => {
     tab.addEventListener('click', () => {
-      tabs.forEach((t) => t.classList.remove('border-b-2', 'border-emerald-600', 'text-emerald-700', 'font-semibold'));
+      tabs.forEach((t) => t.classList.remove('border-b-2', 'border-emerald-400', 'text-emerald-300', 'font-semibold'));
       panels.forEach((p) => p.classList.add('hidden'));
 
-      tab.classList.add('border-b-2', 'border-emerald-600', 'text-emerald-700', 'font-semibold');
+      tab.classList.add('border-b-2', 'border-emerald-400', 'text-emerald-300', 'font-semibold');
       document.querySelector(`[data-panel="${tab.dataset.tab}"]`).classList.remove('hidden');
     });
   });
