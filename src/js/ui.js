@@ -11,6 +11,7 @@ function getParams() {
   const v = (id) => parseFloat(document.getElementById(id).value) || 0;
   return {
     // 基本情報
+    cashPurchase: document.getElementById('cashPurchase').checked,
     propertyPrice: v('propertyPrice'),
     downpayment: v('downpayment'),
     miscCost: v('miscCost'),
@@ -55,8 +56,14 @@ function fmtYield(n) {
 
 // ---- サマリー描画 -------------------------------------------------------
 
-function renderSummary(s) {
+function renderSummary(s, cashPurchase) {
   document.getElementById('summarySection').classList.remove('hidden');
+
+  document.getElementById('monthlyCFDuringLabel').textContent = cashPurchase ? '月間CF' : '月間CF（返済中）';
+  document.getElementById('annualCFDuringLabel').textContent = cashPurchase ? '年間CF' : '年間CF（返済中）';
+  ['monthlyCFAfterCard', 'annualCFAfterCard', 'monthlyPaymentCard', 'loanAmountCard'].forEach((id) => {
+    document.getElementById(id).classList.toggle('hidden', cashPurchase);
+  });
 
   // 利回り
   document.getElementById('grossYield').textContent = fmtYield(s.grossYield);
@@ -162,6 +169,24 @@ function initAdvancedToggle() {
   });
 }
 
+// ---- 融資なしモード ----------------------------------------------------
+
+function initCashPurchaseToggle() {
+  const checkbox = document.getElementById('cashPurchase');
+  const loanInputs = ['downpayment', 'interestRate', 'loanYears'];
+
+  const apply = () => {
+    loanInputs.forEach((id) => {
+      const input = document.getElementById(id);
+      input.disabled = checkbox.checked;
+      input.parentElement.classList.toggle('opacity-40', checkbox.checked);
+    });
+  };
+
+  checkbox.addEventListener('change', apply);
+  apply();
+}
+
 // ---- 計算実行 -----------------------------------------------------------
 
 function runCalculation() {
@@ -173,7 +198,13 @@ function runCalculation() {
   }
 
   const summary = calcSummary(p);
-  renderSummary(summary);
+  renderSummary(summary, p.cashPurchase);
+
+  const downpaymentTab = document.querySelector('[data-tab="downpayment"]');
+  downpaymentTab.classList.toggle('hidden', p.cashPurchase);
+  if (p.cashPurchase) {
+    document.querySelector('[data-tab="yearly"]').click();
+  }
 
   const downpaymentRows = calcDownpaymentSimulation(p);
   renderDownpaymentTable(downpaymentRows);
@@ -191,6 +222,7 @@ function runCalculation() {
 export function init() {
   initTabs();
   initAdvancedToggle();
+  initCashPurchaseToggle();
 
   document.getElementById('calcBtn').addEventListener('click', runCalculation);
 

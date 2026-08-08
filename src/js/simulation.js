@@ -19,13 +19,16 @@ import {
  */
 export function calcSummary(p) {
   const propertyPrice = p.propertyPrice * 10000;
-  const loanAmount = (p.propertyPrice - p.downpayment) * 10000;
+  const downpayment = p.cashPurchase ? p.propertyPrice : p.downpayment;
+  const loanAmount = p.cashPurchase ? 0 : (p.propertyPrice - p.downpayment) * 10000;
   const miscCost = p.miscCost * 10000;
-  const totalInitialCost = (p.downpayment + p.miscCost) * 10000;
+  const totalInitialCost = (downpayment + p.miscCost) * 10000;
   const totalInvestment = propertyPrice + miscCost;
   const loanMonths = p.loanYears * 12;
 
-  const monthlyPayment = calcMonthlyPayment(loanAmount, p.interestRate, loanMonths);
+  const monthlyPayment = p.cashPurchase
+    ? 0
+    : calcMonthlyPayment(loanAmount, p.interestRate, loanMonths);
   const annualRent = p.monthlyRent * 12;
   const annualExpenses =
     (p.managementFee + p.repairFund + p.collectionFee) * 12 + p.propertyTax;
@@ -66,6 +69,8 @@ export function calcSummary(p) {
  * @returns {Array} 頭金別の月返済額・月収支一覧
  */
 export function calcDownpaymentSimulation(p) {
+  if (p.cashPurchase) return [];
+
   const propertyPrice = p.propertyPrice * 10000;
   const loanMonths = p.loanYears * 12;
   const rows = [];
@@ -105,12 +110,15 @@ export function calcDownpaymentSimulation(p) {
  */
 export function calcYearlySimulation(p) {
   const propertyPrice = p.propertyPrice * 10000;
-  const loanAmount = (p.propertyPrice - p.downpayment) * 10000;
-  const totalInitialCost = (p.downpayment + p.miscCost) * 10000;
+  const downpayment = p.cashPurchase ? p.propertyPrice : p.downpayment;
+  const loanAmount = p.cashPurchase ? 0 : (p.propertyPrice - p.downpayment) * 10000;
+  const totalInitialCost = (downpayment + p.miscCost) * 10000;
   const loanMonths = p.loanYears * 12;
   const simYears = p.simYears || 60;
 
-  const monthlyPayment = calcMonthlyPayment(loanAmount, p.interestRate, loanMonths);
+  const monthlyPayment = p.cashPurchase
+    ? 0
+    : calcMonthlyPayment(loanAmount, p.interestRate, loanMonths);
 
   let cumulativeCF = 0;
   const rows = [];
@@ -139,7 +147,7 @@ export function calcYearlySimulation(p) {
     const insuranceCost = year % p.insuranceInterval === 0 ? p.insuranceCost : 0;
 
     // ローン返済額（完済後は0）
-    const annualLoanPayment = paidMonths <= loanMonths ? monthlyPayment * 12 : 0;
+    const annualLoanPayment = !p.cashPurchase && paidMonths <= loanMonths ? monthlyPayment * 12 : 0;
 
     // 賃貸CF
     const income = annualRent + updateFee;
@@ -149,7 +157,9 @@ export function calcYearlySimulation(p) {
     const annualCF = income - expense;
 
     cumulativeCF += annualCF;
-    const loanBalance = Math.max(0, calcLoanBalance(loanAmount, p.interestRate, loanMonths, paidMonths));
+    const loanBalance = p.cashPurchase
+      ? 0
+      : Math.max(0, calcLoanBalance(loanAmount, p.interestRate, loanMonths, paidMonths));
 
     rows.push({
       year,
