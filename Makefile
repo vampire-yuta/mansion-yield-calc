@@ -1,5 +1,6 @@
 APP      := mansion-yield-calc
 SERVER   := yuta@172.16.0.51
+SSH_KEY  := ~/.ssh/id_ed25519
 KUBE_CTX := onprem-k3s
 NAMESPACE := mansion-yield-calc
 
@@ -14,10 +15,7 @@ build:
 
 ## ビルド→k3sノードのcontainerdへ取り込み
 image-load: build
-	docker save $(APP):$(TAG) -o /tmp/$(APP)-$(TAG).tar
-	scp /tmp/$(APP)-$(TAG).tar $(SERVER):/tmp/
-	ssh $(SERVER) "sudo -n k3s ctr images import /tmp/$(APP)-$(TAG).tar && rm /tmp/$(APP)-$(TAG).tar"
-	rm -f /tmp/$(APP)-$(TAG).tar
+	docker save $(APP):$(TAG) | ssh -i $(SSH_KEY) $(SERVER) "sudo -n k3s ctr images import -"
 
 ## 初回インストール（Helm install）
 install: image-load
